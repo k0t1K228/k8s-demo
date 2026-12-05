@@ -22,9 +22,12 @@ spec:
     spec:
       containers:
         - name: app
-          image: ghcr.io/k0t1k228/ci-demo:0.2.0
+          image: ghcr.io/k0t1k228/ci-demo:0.3.0
           ports:
             - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: ci-demo-config
           readinessProbe:
             httpGet:
               path: /health
