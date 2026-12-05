@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ci-demo
+  namespace: demo
+  labels:
+    app: ci-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ci-demo
+  template:
+    metadata:
+      labels:
+        app: ci-demo
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/k0t1k228/ci-demo:0.1.0
+          ports:
+            - containerPort: 8000
