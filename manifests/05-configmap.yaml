@@ -4,4 +4,4 @@ metadata:
   name: ci-demo-config
   namespace: demo
 data:
-  GREETING: "hello from Kubernetes"
+  GREETING: "hello again"
