@@ -1,0 +1,4 @@
+image:
+  tag: "0.2.0"
+route:
+  enabled: false

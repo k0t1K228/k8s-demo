@@ -21,4 +21,10 @@ spec:
       backendRefs:
         - name: {{ .Release.Name }}
           port: {{ .Values.service.port }}
+          weight: {{ .Values.route.weight }}
+        {{- range .Values.route.extraBackends }}
+        - name: {{ .name }}
+          port: {{ .port }}
+          weight: {{ .weight }}
+        {{- end }}
 {{- end }}
