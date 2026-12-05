@@ -7,6 +7,11 @@ metadata:
     app: ci-demo
 spec:
   replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: ci-demo
@@ -17,6 +22,24 @@ spec:
     spec:
       containers:
         - name: app
-          image: ghcr.io/k0t1k228/ci-demo:0.1.0
+          image: ghcr.io/k0t1k228/ci-demo:0.2.0
           ports:
             - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
