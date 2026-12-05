@@ -9,7 +9,7 @@ greeting: "hello from Helm"
 existingSecret: ci-demo-secret
 
 service:
-  type: NodePort
+  type: ClusterIP
   port: 80
   nodePort: 30080
 
@@ -19,3 +19,11 @@ resources:
     memory: 64Mi
   limits:
     memory: 256Mi
+
+route:
+  enabled: true
+  gateway:
+    name: traefik-gateway
+    namespace: traefik
+  hostnames: []
+  path: /

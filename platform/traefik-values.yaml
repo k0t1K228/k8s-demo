@@ -1,0 +1,14 @@
+service:
+  spec:
+    type: NodePort
+ports:
+  web:
+    nodePort: 30080
+providers:
+  kubernetesGateway:
+    enabled: true
+gateway:
+  listeners:
+    web:
+      namespacePolicy:
+        from: All
