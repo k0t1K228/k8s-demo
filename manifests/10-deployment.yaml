@@ -28,6 +28,12 @@ spec:
           envFrom:
             - configMapRef:
                 name: ci-demo-config
+          env:
+            - name: API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ci-demo-secret
+                  key: API_TOKEN
           readinessProbe:
             httpGet:
               path: /health
