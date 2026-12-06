@@ -27,7 +27,7 @@ kubectl apply --server-side -f "https://github.com/kubernetes-sigs/gateway-api/r
 echo "==> Traefik"
 helm repo add traefik https://traefik.github.io/charts >/dev/null
 helm repo update >/dev/null
-helm upgrade --install traefik traefik/traefik -n traefik --create-namespace -f platform/traefik-values.yaml --wait
+helm upgrade --install traefik traefik/traefik -n traefik --create-namespace --version 43.1.0 -f platform/traefik-values.yaml --wait
 
 echo "==> Sealed Secrets (restore key first, then controller)"
 grep -vE '^\s*(resourceVersion|uid|creationTimestamp):' "$KEY_BACKUP" | kubectl apply -f -
@@ -36,7 +36,7 @@ kubectl rollout status deployment/sealed-secrets-controller -n kube-system --tim
 
 echo "==> Argo CD"
 kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
-kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.4/manifests/install.yaml
 kubectl wait --for=condition=Established crd/applications.argoproj.io --timeout=60s
 kubectl rollout status deployment/argocd-repo-server -n argocd --timeout=300s
 kubectl rollout status deployment/argocd-server -n argocd --timeout=300s
