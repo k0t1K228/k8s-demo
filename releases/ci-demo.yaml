@@ -1,3 +1,5 @@
+image:
+  tag: "0.3.0"
 route:
   weight: 100
   extraBackends:
