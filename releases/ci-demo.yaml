@@ -6,3 +6,5 @@ route:
     - name: ci-demo-canary
       port: 80
       weight: 0
+serviceMonitor:
+  enabled: true

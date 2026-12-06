@@ -29,3 +29,6 @@ route:
   path: /
   weight: 100
   extraBackends: []
+
+serviceMonitor:
+  enabled: false
