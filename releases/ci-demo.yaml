@@ -1,10 +1,10 @@
 image:
   tag: "0.4.0"
 route:
-  weight: 100
+  weight: 70
   extraBackends:
     - name: ci-demo-canary
       port: 80
-      weight: 0
+      weight: 30
 serviceMonitor:
   enabled: true

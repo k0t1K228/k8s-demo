@@ -1,5 +1,5 @@
 image:
-  tag: "0.2.0"
+  tag: "0.3.0"
 route:
   enabled: false
 serviceMonitor:
