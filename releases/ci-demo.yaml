@@ -1,6 +1,6 @@
 route:
-  weight: 100
+  weight: 70
   extraBackends:
     - name: ci-demo-canary
       port: 80
-      weight: 0
+      weight: 30
