@@ -1,0 +1,65 @@
+{
+  "title": "ci-demo",
+  "uid": "ci-demo-app",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Running versions",
+      "type": "stat",
+      "gridPos": { "h": 5, "w": 8, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "instant": true, "legendFormat": "{{version}}", "expr": "count by (version) (app_info{namespace='demo'})" }
+      ],
+      "options": { "textMode": "name", "colorMode": "none", "graphMode": "none" }
+    },
+    {
+      "id": 2,
+      "title": "Available replicas",
+      "type": "timeseries",
+      "gridPos": { "h": 5, "w": 16, "x": 8, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "legendFormat": "{{deployment}}", "expr": "sum by (deployment) (kube_deployment_status_replicas_available{namespace='demo'})" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 3,
+      "title": "Requests per second by version",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "legendFormat": "{{version}}", "expr": "sum by (version) (rate(http_requests_total{namespace='demo', handler!='/metrics', handler!='/health'}[1m]) * on(pod) group_left(version) max by (pod, version) (app_info{namespace='demo'}))" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps", "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 4,
+      "title": "Requests per second by endpoint",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "legendFormat": "{{handler}}", "expr": "sum by (handler) (rate(http_requests_total{namespace='demo', handler!='/metrics'}[1m]))" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps", "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 5,
+      "title": "Average latency",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "legendFormat": "average", "expr": "sum(rate(http_request_duration_seconds_sum{namespace='demo', handler!='/metrics', handler!='/health'}[1m])) / sum(rate(http_request_duration_seconds_count{namespace='demo', handler!='/metrics', handler!='/health'}[1m]))" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s", "min": 0 }, "overrides": [] }
+    }
+  ]
+}

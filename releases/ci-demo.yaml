@@ -8,3 +8,5 @@ route:
       weight: 30
 serviceMonitor:
   enabled: true
+dashboard:
+  enabled: true
