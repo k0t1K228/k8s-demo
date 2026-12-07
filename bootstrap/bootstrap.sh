@@ -38,15 +38,15 @@ echo "==> Argo CD"
 kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.4/manifests/install.yaml
 kubectl wait --for=condition=Established crd/applications.argoproj.io --timeout=60s
-kubectl rollout status deployment/argocd-repo-server -n argocd --timeout=300s
-kubectl rollout status deployment/argocd-server -n argocd --timeout=300s
-kubectl rollout status statefulset/argocd-application-controller -n argocd --timeout=300s
+kubectl rollout status deployment/argocd-repo-server -n argocd --timeout=600s
+kubectl rollout status deployment/argocd-server -n argocd --timeout=600s
+kubectl rollout status statefulset/argocd-application-controller -n argocd --timeout=600s
 
 echo "==> Applications"
 kubectl create namespace demo --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -f argocd/
-for app in ci-demo ci-demo-canary ci-demo-secrets; do
-  kubectl wait --for=jsonpath='{.status.health.status}'=Healthy "application/$app" -n argocd --timeout=300s
+for app in ci-demo-secrets monitoring ci-demo ci-demo-canary; do
+  kubectl wait --for=jsonpath='{.status.health.status}'=Healthy "application/$app" -n argocd --timeout=600s
 done
 
 echo "==> Done"
