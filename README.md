@@ -78,3 +78,41 @@ manifests/               ручные манифесты (первый шаг, �
 При постановке тега `vX.Y.Z` задание `update-gitops` в конвейере меняет тег образа в репозитории развёртывания [k8s-demo](https://github.com/k0t1K228/k8s-demo), откуда Argo CD выкатывает новую версию в кластер. Цепочка: `git tag` → тесты → образ → скан Trivy → GHCR → коммит в k8s-demo → Argo CD → поды.
 
 Для записи в k8s-demo используется секрет репозитория `K8S_DEMO_TOKEN` (fine-grained токен только на один репозиторий, срок 90 дней).
+
+## Мониторинг
+
+Стек kube-prometheus-stack ставится как приложение Argo CD (`argocd/monitoring.yaml`, значения в `platform/kube-prometheus-stack-values.yaml`): оператор Prometheus, сам Prometheus, Grafana и kube-state-metrics. Alertmanager и node-exporter отключены.
+
+- Приложение отдаёт метрики на `/metrics`, а цели для Prometheus описывает объект ServiceMonitor из чарта (включается значением `serviceMonitor.enabled` в `releases/*.yaml`).
+- Дашборд `ci-demo` лежит в `charts/ci-demo/files/dashboard.json` и создаётся ConfigMap с меткой `grafana_dashboard`. На нём версии приложения, число доступных реплик, запросы в секунду по версиям (видно деление трафика между основной версией и canary) и по эндпоинтам, средняя задержка.
+- Пароль Grafana хранится в запечатанном секрете `grafana-admin` (`secrets/grafana-admin.yaml`). Раньше чарт генерировал новый пароль при каждой синхронизации, поэтому пароль вынесен в секрет.
+
+Доступ к Grafana:
+
+```bash
+kubectl port-forward -n monitoring svc/monitoring-grafana 3001:80
+kubectl get secret grafana-admin -n monitoring -o jsonpath='{.data.admin-password}' | base64 -d; echo
+```
+
+Адрес http://localhost:3001, логин `admin`.
+
+## Автоматический релиз
+
+В репозитории [ci-demo](https://github.com/k0t1K228/ci-demo) при постановке тега `vX.Y.Z` CI собирает и сканирует образ, публикует его в GHCR, а затем задание `update-gitops` меняет `image.tag` в `releases/ci-demo.yaml` этого репозитория (коммит от `ci-demo-bot`). Argo CD замечает коммит и плавно обновляет приложение.
+
+```
+git tag vX.Y.Z → образ в GHCR → коммит в k8s-demo → Argo CD → поды
+```
+
+Запись в этот репозиторий идёт через fine-grained токен (доступ только к `k8s-demo`, право `Contents: Read and write`), он хранится как секрет `K8S_DEMO_TOKEN` в репозитории `ci-demo`. Срок действия токена 90 дней: после перевыпуска обновите секрет командой `gh secret set K8S_DEMO_TOKEN --repo k0t1K228/ci-demo`.
+
+## Секреты и ключ шифрования
+
+Секреты хранятся в git в зашифрованном виде (Sealed Secrets): `secrets/ci-demo-secret.yaml` и `secrets/grafana-admin.yaml`. Закрытый ключ есть только в кластере и в резервной копии вне репозитория (`~/sealed-secrets-key-backup.yaml`). Контроллер выпускает новый ключ примерно раз в 30 дней, поэтому копию нужно обновлять:
+
+```bash
+kubectl get secret -n kube-system -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml > ~/sealed-secrets-key-backup.yaml
+chmod 600 ~/sealed-secrets-key-backup.yaml
+```
+
+Без этой копии `bootstrap.sh` не восстановит секреты в новом кластере, и их придётся запечатать заново.
