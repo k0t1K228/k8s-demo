@@ -36,7 +36,7 @@ localhost:8080 → NodePort 30080 → Traefik (Gateway API) → HTTPRoute → Se
 curl localhost:8080/version
 ```
 
-Скрипт создаёт кластер, ставит Gateway API CRD, Traefik, восстанавливает ключ и ставит контроллер Sealed Secrets, затем Argo CD и три приложения. Дальше приложения подтягиваются из git. Если кластер `demo` уже существует, скрипт остановится: удалите его командой `kind delete cluster --name demo`.
+Скрипт создаёт кластер, ставит Gateway API CRD, Traefik, восстанавливает ключ и ставит контроллер Sealed Secrets, затем Argo CD и приложения. Дальше приложения подтягиваются из git. Если кластер `demo` уже существует, скрипт остановится: удалите его командой `kind delete cluster --name demo`.
 
 Интерфейс Argo CD:
 
@@ -72,3 +72,9 @@ secrets/                 запечатанный секрет
 argocd/                  объекты Application для Argo CD
 manifests/               ручные манифесты (первый шаг, для сравнения)
 ```
+
+## Выкладка в Kubernetes
+
+При постановке тега `vX.Y.Z` задание `update-gitops` в конвейере меняет тег образа в репозитории развёртывания [k8s-demo](https://github.com/k0t1K228/k8s-demo), откуда Argo CD выкатывает новую версию в кластер. Цепочка: `git tag` → тесты → образ → скан Trivy → GHCR → коммит в k8s-demo → Argo CD → поды.
+
+Для записи в k8s-demo используется секрет репозитория `K8S_DEMO_TOKEN` (fine-grained токен только на один репозиторий, срок 90 дней).
