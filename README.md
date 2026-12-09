@@ -122,3 +122,9 @@ chmod 600 ~/sealed-secrets-key-backup.yaml
 При постановке тега `vX.Y.Z` задание `update-gitops` в конвейере меняет тег образа в репозитории развёртывания [k8s-demo](https://github.com/k0t1K228/k8s-demo), откуда Argo CD выкатывает новую версию в кластер. Цепочка: `git tag` → тесты → образ → скан Trivy → GHCR → коммит в k8s-demo → Argo CD → поды.
 
 Для записи в k8s-demo используется секрет репозитория `K8S_DEMO_TOKEN` (fine-grained токен только на один репозиторий, срок 90 дней).
+
+## Логи
+
+Логи подов собирает Grafana Alloy (`platform/alloy-values.yaml`, `argocd/alloy.yaml`) и отправляет в Loki (`platform/loki-values.yaml`, `argocd/loki.yaml`, режим Monolithic, хранение на диске, один экземпляр). Источник данных Loki добавлен в Grafana через значения kube-prometheus-stack. Логи доступны в Grafana на странице Explore и на дашборде `ci-demo` (панели с числом строк по подам, HTTP-ошибками и потоком логов). Пример запроса: `{namespace="demo", app=~"ci-demo.*"}`.
+
+Логи хранятся на томе внутри кластера и теряются при его пересоздании: это учебная конфигурация без объектного хранилища и политики хранения.
