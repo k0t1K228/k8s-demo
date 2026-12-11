@@ -1,0 +1,3 @@
+# Kyverno в учебном кластере: одна реплика, без HA
+admissionController:
+  replicas: 1

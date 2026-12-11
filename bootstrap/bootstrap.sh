@@ -45,7 +45,7 @@ kubectl rollout status statefulset/argocd-application-controller -n argocd --tim
 echo "==> Applications"
 kubectl create namespace demo --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -f argocd/
-for app in ci-demo-secrets monitoring loki alloy ci-demo ci-demo-canary; do
+for app in ci-demo-secrets monitoring loki alloy ci-demo ci-demo-canary kyverno supply-chain-policy supply-chain-demo; do
   kubectl wait --for=jsonpath='{.status.health.status}'=Healthy "application/$app" -n argocd --timeout=600s
 done
 
