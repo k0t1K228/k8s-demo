@@ -1,5 +1,5 @@
 image:
-  tag: "0.5.0"
+  tag: "0.5.0@sha256:dbaa9991f9cfb73d86ca730c144e4bcc015cc582f49bfba39d55ca9695d4a195"
 route:
   weight: 70
   extraBackends:
