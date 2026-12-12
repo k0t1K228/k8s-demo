@@ -128,3 +128,8 @@ chmod 600 ~/sealed-secrets-key-backup.yaml
 Логи подов собирает Grafana Alloy (`platform/alloy-values.yaml`, `argocd/alloy.yaml`) и отправляет в Loki (`platform/loki-values.yaml`, `argocd/loki.yaml`, режим Monolithic, хранение на диске, один экземпляр). Источник данных Loki добавлен в Grafana через значения kube-prometheus-stack. Логи доступны в Grafana на странице Explore и на дашборде `ci-demo` (панели с числом строк по подам, HTTP-ошибками и потоком логов). Пример запроса: `{namespace="demo", app=~"ci-demo.*"}`.
 
 Логи хранятся на томе внутри кластера и теряются при его пересоздании: это учебная конфигурация без объектного хранилища и политики хранения.
+
+## Проверка подписи образов (supply chain)
+
+Образ [supply-chain-demo](https://github.com/k0t1K228/supply-chain-demo) собирается, сканируется (Trivy) и подписывается без ключей (Cosign, OIDC) в GitHub Actions. В кластере Kyverno пропускает в namespace `supply-chain` только образы, подписанные этим workflow.
+{ _ble_edit_exec_gexec__save_lastarg "$@"; } 4>&1 5>&2 &>/dev/null
