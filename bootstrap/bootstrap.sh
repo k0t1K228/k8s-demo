@@ -42,6 +42,9 @@ kubectl rollout status deployment/argocd-repo-server -n argocd --timeout=600s
 kubectl rollout status deployment/argocd-server -n argocd --timeout=600s
 kubectl rollout status statefulset/argocd-application-controller -n argocd --timeout=600s
 
+echo "==> Argo CD pull policy"
+./bootstrap/argocd-pull-policy.sh "kind-$CLUSTER"
+
 echo "==> Applications"
 kubectl create namespace demo --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -f argocd/
