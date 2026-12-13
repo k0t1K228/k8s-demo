@@ -11,4 +11,5 @@ for r in statefulset/argocd-application-controller \
   | jq '.spec.template.spec |= (.containers |= map(.imagePullPolicy = "IfNotPresent")
         | if .initContainers then .initContainers |= map(.imagePullPolicy = "IfNotPresent") else . end)' \
   | kubectl --context "$CTX" replace -f -
+  kubectl --context "$CTX" -n argocd rollout status "$r" --timeout=300s
 done
