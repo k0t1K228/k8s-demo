@@ -133,3 +133,33 @@ chmod 600 ~/sealed-secrets-key-backup.yaml
 
 Образ [supply-chain-demo](https://github.com/k0t1K228/supply-chain-demo) собирается, сканируется (Trivy) и подписывается без ключей (Cosign, OIDC) в GitHub Actions. В кластере Kyverno пропускает в namespace `supply-chain` только образы, подписанные этим workflow.
 { _ble_edit_exec_gexec__save_lastarg "$@"; } 4>&1 5>&2 &>/dev/null
+
+## Подпись и допуск ci-demo
+
+Образы [ci-demo](https://github.com/k0t1K228/ci-demo) подписываются в CI (Cosign, keyless), а в `releases/*.yaml` бот записывает `tag@digest`. В Git лежит неизменяемая ссылка на образ, и она совпадает с тем, что подставляет Kyverno, поэтому приложения остаются `Synced`.
+
+В namespace `demo` действует политика `require-signed-ci-demo-images` (режим Deny, исходник в репозитории [supply-chain-demo](https://github.com/k0t1K228/supply-chain-demo)): принимаются только образы `ci-demo`, подписанные workflow `ci.yml` на релизных тегах `v*`. Основной и canary-релиз должны указывать на подписанные версии (0.5.0 и новее): более старые образы Kyverno отклонит.
+
+Ограничения: политика проверяет только образы по имени `ci-demo*`, а `failurePolicy: Ignore` означает, что при недоступности Kyverno pod'ы создаются без проверки.
+
+`bootstrap/argocd-pull-policy.sh` переключает Argo CD на `imagePullPolicy: IfNotPresent`, чтобы после перезапуска хоста он поднимался без сети.
+
+## Сбой DNS после перезагрузки
+
+Симптомы: Argo CD показывает `Unknown` с ошибкой `lookup github.com ... server misbehaving`, новые образы не скачиваются (`ImagePullBackOff`).
+
+Причина: нода kind запоминает внешние DNS-серверы хоста при создании контейнера; если Docker стартовал раньше сети, там остаётся `127.0.0.1`.
+
+Постоянное решение: задать DNS для контейнеров Docker в `/etc/docker/daemon.json` и перезапустить Docker (все контейнеры при этом перезапустятся):
+
+```json
+{"dns": ["1.1.1.1", "8.8.8.8"]}
+```
+
+Разовая правка без перезапуска Docker (до следующего перезапуска контейнера):
+
+```bash
+docker exec demo-control-plane sh -c 'printf "nameserver 1.1.1.1\nnameserver 8.8.8.8\noptions ndots:0\n" > /etc/resolv.conf'
+```
+
+В сетях, блокирующих внешний DNS, укажите DNS-сервер текущей сети.
