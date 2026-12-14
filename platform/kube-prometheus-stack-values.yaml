@@ -34,3 +34,25 @@ grafana:
       uid: loki
       access: proxy
       url: http://loki.monitoring.svc.cluster.local:3100
+      jsonData:
+        derivedFields:
+          - name: TraceID
+            matcherRegex: 'trace_id=(\w+)'
+            url: '$${__value.raw}'
+            datasourceUid: tempo
+            urlDisplayLabel: Открыть трейс
+    - name: Tempo
+      type: tempo
+      uid: tempo
+      access: proxy
+      url: http://tempo.monitoring.svc.cluster.local:3200
+      jsonData:
+        tracesToLogsV2:
+          datasourceUid: loki
+          spanStartTimeShift: "-5m"
+          spanEndTimeShift: "5m"
+          tags:
+            - key: service.name
+              value: app
+          filterByTraceID: true
+          filterBySpanID: false
