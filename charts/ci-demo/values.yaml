@@ -35,3 +35,7 @@ serviceMonitor:
 
 dashboard:
   enabled: false
+
+tracing:
+  enabled: false
+  endpoint: http://alloy.monitoring.svc.cluster.local:4318

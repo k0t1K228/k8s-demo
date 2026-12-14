@@ -36,6 +36,12 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.existingSecret }}
                   key: API_TOKEN
+            {{- if .Values.tracing.enabled }}
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ .Values.tracing.endpoint | quote }}
+            - name: OTEL_SERVICE_NAME
+              value: {{ .Release.Name | quote }}
+            {{- end }}
           readinessProbe:
             httpGet:
               path: /health

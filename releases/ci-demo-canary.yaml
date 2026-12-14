@@ -4,3 +4,6 @@ route:
   enabled: false
 serviceMonitor:
   enabled: true
+
+tracing:
+  enabled: true

@@ -10,3 +10,6 @@ serviceMonitor:
   enabled: true
 dashboard:
   enabled: true
+
+tracing:
+  enabled: true
