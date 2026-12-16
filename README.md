@@ -163,3 +163,13 @@ docker exec demo-control-plane sh -c 'printf "nameserver 1.1.1.1\nnameserver 8.8
 ```
 
 В сетях, блокирующих внешний DNS, укажите DNS-сервер текущей сети.
+
+## Трассировка (OpenTelemetry + Tempo)
+
+Приложение ci-demo отправляет трейсы по OTLP/HTTP в Alloy (`alloy.monitoring.svc:4318`), Alloy пересылает их в Tempo (`argocd/tempo.yaml`, чарт grafana-community/tempo, хранение 24 часа, том 5 ГБ). В Grafana добавлен источник Tempo: из спана кнопка `Logs for this span` ведёт в Loki (метка `app` сопоставляется с `service.name`), а у источника Loki настроено поле TraceID, которое открывает трейс по `trace_id=...` из строки лога.
+
+Включение: `tracing.enabled: true` в `releases/*.yaml` (по умолчанию выключено). Имя сервиса в трейсах равно имени релиза (`ci-demo`, `ci-demo-canary`). Запросы `/health` и `/metrics` не трассируются. Трассируются только версии приложения с поддержкой OpenTelemetry (0.6.0 и новее).
+
+Проверка: `curl localhost:8080/hello`, затем Grafana → Explore → Tempo → Search → сервис `ci-demo`.
+
+Ограничения: трейсы хранятся 24 часа на локальном диске; генерация метрик по спанам (RED, граф сервисов) не включена.
