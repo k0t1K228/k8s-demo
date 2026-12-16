@@ -1,0 +1,30 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/k0t1k228/shortlink
+  tag: "0.1.0"
+
+baseUrl: "http://shortlink.localhost:8080"
+
+database:
+  enabled: true
+  instances: 1
+  storage: 1Gi
+
+service:
+  port: 80
+
+route:
+  enabled: true
+  gateway:
+    name: traefik-gateway
+    namespace: traefik
+  hostnames:
+    - shortlink.localhost
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

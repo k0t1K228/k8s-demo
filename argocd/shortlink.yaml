@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shortlink
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/k0t1K228/k8s-demo.git
+    targetRevision: main
+    path: charts/shortlink
+    helm:
+      releaseName: shortlink
+      valueFiles:
+        - ../../releases/shortlink.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shortlink
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
