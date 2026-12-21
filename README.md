@@ -117,12 +117,6 @@ chmod 600 ~/sealed-secrets-key-backup.yaml
 
 Без этой копии `bootstrap.sh` не восстановит секреты в новом кластере, и их придётся запечатать заново.
 
-## Выкладка в Kubernetes
-
-При постановке тега `vX.Y.Z` задание `update-gitops` в конвейере меняет тег образа в репозитории развёртывания [k8s-demo](https://github.com/k0t1K228/k8s-demo), откуда Argo CD выкатывает новую версию в кластер. Цепочка: `git tag` → тесты → образ → скан Trivy → GHCR → коммит в k8s-demo → Argo CD → поды.
-
-Для записи в k8s-demo используется секрет репозитория `K8S_DEMO_TOKEN` (fine-grained токен только на один репозиторий, срок 90 дней).
-
 ## Логи
 
 Логи подов собирает Grafana Alloy (`platform/alloy-values.yaml`, `argocd/alloy.yaml`) и отправляет в Loki (`platform/loki-values.yaml`, `argocd/loki.yaml`, режим Monolithic, хранение на диске, один экземпляр). Источник данных Loki добавлен в Grafana через значения kube-prometheus-stack. Логи доступны в Grafana на странице Explore и на дашборде `ci-demo` (панели с числом строк по подам, HTTP-ошибками и потоком логов). Пример запроса: `{namespace="demo", app=~"ci-demo.*"}`.
@@ -132,7 +126,6 @@ chmod 600 ~/sealed-secrets-key-backup.yaml
 ## Проверка подписи образов (supply chain)
 
 Образ [supply-chain-demo](https://github.com/k0t1K228/supply-chain-demo) собирается, сканируется (Trivy) и подписывается без ключей (Cosign, OIDC) в GitHub Actions. В кластере Kyverno пропускает в namespace `supply-chain` только образы, подписанные этим workflow.
-{ _ble_edit_exec_gexec__save_lastarg "$@"; } 4>&1 5>&2 &>/dev/null
 
 ## Подпись и допуск ci-demo
 
@@ -173,3 +166,9 @@ docker exec demo-control-plane sh -c 'printf "nameserver 1.1.1.1\nnameserver 8.8
 Проверка: `curl localhost:8080/hello`, затем Grafana → Explore → Tempo → Search → сервис `ci-demo`.
 
 Ограничения: трейсы хранятся 24 часа на локальном диске; генерация метрик по спанам (RED, граф сервисов) не включена.
+
+## shortlink
+
+Второе приложение, [shortlink](https://github.com/k0t1K228/shortlink): сервис коротких ссылок с базой PostgreSQL. Оператор CloudNativePG ставится приложением `argocd/cnpg.yaml`, чарт `charts/shortlink` создаёт кластер базы, Job с миграциями и два пода приложения. Версия образа задаётся в `releases/shortlink.yaml`.
+
+Адрес http://shortlink.localhost:8080. Данные базы лежат на томе внутри кластера и теряются при его пересоздании, резервное копирование не настроено.
