@@ -172,3 +172,5 @@ docker exec demo-control-plane sh -c 'printf "nameserver 1.1.1.1\nnameserver 8.8
 Второе приложение, [shortlink](https://github.com/k0t1K228/shortlink): сервис коротких ссылок с базой PostgreSQL. Оператор CloudNativePG ставится приложением `argocd/cnpg.yaml`, чарт `charts/shortlink` создаёт кластер базы, Job с миграциями и два пода приложения. Версия образа задаётся в `releases/shortlink.yaml`.
 
 Адрес http://shortlink.localhost:8080. Данные базы лежат на томе внутри кластера и теряются при его пересоздании, резервное копирование не настроено.
+
+Мониторинг shortlink (`monitoring.enabled` в чарте): ServiceMonitor, дашборд `shortlink` в Grafana и два алерта, `ShortlinkUnavailable` и `ShortlinkHighErrorRate`. Алерты видны в Prometheus; Alertmanager в кластере отключён.
